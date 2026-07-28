@@ -2,7 +2,16 @@ services:
   cv-app:
     build: .            # build from the local Dockerfile (nginx serving index.html)
     container_name: cv-app
-    restart: always
+    # Was `always`, which revives this container on every reboot or Docker daemon
+    # restart regardless of how it was stopped. It has been stopped since
+    # 2026-07-19 while cv_site and cv_interview (from cv_b/deploy) serve the site
+    # — so a reboot would resurrect a stale duplicate onto the same edge network,
+    # the exact collision shape that caused the 2026-07-11 502.
+    #
+    # Not removed outright: confirming cv_site fully supersedes this requires
+    # reading the Cloudflare tunnel's ingress hostname list, which is
+    # remote-managed and cannot be checked from the host.
+    restart: "no"
     networks:
       - ai_stack_git_edge   # the live edge network cloudflared reaches; NEVER openclaw_default (dead — caused the 2026-07-11 cv 502)
 
